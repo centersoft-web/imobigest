@@ -71,55 +71,115 @@
         }
         .done .progress-container { display: none; }
 
-        #printHeader { display: none; }
+        #printReport { display: none; }
 
         /* Estilos específicos para Impressão / Salvar PDF */
         @media print {
-            header, .no-print, .footer-tools, #cancelBtn, #mainBtn {
-                display: none !important;
-            }
-            body { 
-                padding: 0 !important; 
-                background: white !important; 
-                color: black !important;
-                -webkit-print-color-adjust: exact !important; 
+            @page { margin: 16mm; }
+            body > *:not(#printReport) { display: none !important; }
+            html, body {
+                height: auto !important;
+                min-height: 0 !important;
+                overflow: visible !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                color: #172033 !important;
+                font-family: 'Inter', Arial, sans-serif !important;
+                -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
-                zoom: 80%; 
-            } 
-            #printHeader { 
-                display: block !important; 
-                text-align: center; 
-                border-bottom: 2px solid #334155; 
-                margin-bottom: 20px; 
-                padding-bottom: 10px; 
             }
-            main { 
-                max-width: 100% !important; 
-                padding: 0 !important; 
-                margin: 0 !important; 
+            #printReport {
+                display: block !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
             }
-            .task-item { 
-                border: 1px solid #e2e8f0 !important; 
-                background: white !important; 
-                border-left: 6px solid #0284c7 !important; 
-                margin-bottom: 10px; 
-                padding: 12px !important; 
-                display: block !important; 
-                -webkit-print-color-adjust: exact !important; 
-                print-color-adjust: exact !important; 
+            .print-report-header {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                padding-bottom: 14px;
+                margin-bottom: 18px;
+                border-bottom: 3px solid #0369a1;
             }
-            .notificar-atraso { border-left-color: #ef4444 !important; }
-            .done { border-left-color: #10b981 !important; opacity: 1 !important; }
-            .done b { text-decoration: line-through; color: #1e293b !important; }
+            .print-brand-mark {
+                width: 44px;
+                height: 44px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 10px;
+                background: #0369a1;
+                color: #ffffff;
+                font-size: 21px;
+            }
+            .print-report-header h1 {
+                margin: 0;
+                color: #0f172a;
+                font-size: 21px;
+                line-height: 1.2;
+                font-weight: 800;
+                text-transform: uppercase;
+                letter-spacing: .04em;
+            }
+            .print-report-header p {
+                margin: 4px 0 0;
+                color: #64748b;
+                font-size: 10px;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: .12em;
+            }
+            .print-task {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                margin-bottom: 9px;
+                padding: 11px 13px;
+                border: 1px solid #cbd5e1;
+                border-left: 5px solid #0284c7;
+                border-radius: 7px;
+                background: #ffffff;
+            }
+            .print-task.done { border-left-color: #10b981; }
+            .print-task-title {
+                color: #172033;
+                font-size: 11px;
+                line-height: 1.35;
+                font-weight: 700;
+            }
+            .print-task.done .print-task-title {
+                color: #475569;
+                text-decoration: line-through;
+            }
+            .print-task-date {
+                margin-top: 4px;
+                color: #64748b;
+                font-size: 9px;
+            }
+            .print-empty {
+                padding: 24px;
+                border: 1px solid #cbd5e1;
+                border-radius: 7px;
+                color: #64748b;
+                text-align: center;
+                font-size: 11px;
+            }
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col justify-between">
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen lg:h-screen flex flex-col lg:overflow-hidden">
 
-    <div id="printHeader">
-        <h1 style="margin: 0; font-size: 22px; font-weight: bold;">Relatório de Atividades</h1>
-        <p style="margin: 5px 0; font-size: 12px; color: #64748b;">Gerado em: <span id="printDate"></span></p>
-    </div>
+    <section id="printReport" aria-hidden="true">
+        <div class="print-report-header">
+            <div class="print-brand-mark"><i class="fa-solid fa-list-check"></i></div>
+            <div>
+                <h1>Tarefas Agendadas</h1>
+                <p>Relatório de atividades programadas</p>
+            </div>
+        </div>
+        <div id="printTaskList"></div>
+    </section>
 
     <!-- Header Navbar -->
     <header class="bg-gradient-to-r from-slate-900 via-brand-900 to-slate-900 text-white shadow-lg sticky top-0 z-50">
@@ -134,6 +194,11 @@
                 </div>
             </div>
             <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-lg border border-white/15" title="Quantidade de tarefas cadastradas">
+                    <i class="fa-solid fa-tasks text-emerald-400 text-sm"></i>
+                    <span class="text-xs text-slate-300">Tarefas:</span>
+                    <span id="totalTarefasBadge" class="text-lg font-black text-emerald-400">0</span>
+                </div>
                 <button onclick="prepararImpressao()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs px-4 py-2 rounded-lg shadow-md transition border border-emerald-400/30">
                     <i class="fa-solid fa-print text-sm"></i>
                     <span>Imprimir Relatório</span>
@@ -147,12 +212,12 @@
     </header>
 
     <!-- Main Content -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-1 pb-8 py-8 w-full flex-grow">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-1 pb-8 py-8 w-full flex-grow lg:min-h-0 lg:overflow-hidden">
         
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:h-full lg:min-h-0">
             
             <!-- Left Column: Form & Add Task -->
-            <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 flex flex-col gap-5 h-fit">
+            <div id="taskFormPanel" class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 flex flex-col gap-5 h-fit">
                 <div class="border-b border-slate-100 pb-4">
                     <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
                         <i class="fa-solid fa-square-plus text-brand-600"></i> Agendar Tarefa
@@ -187,46 +252,18 @@
             </div>
 
             <!-- Right Column: Task List -->
-            <div class="lg:col-span-7 space-y-6">
-                
-                <!-- Hero Banner / Summary Card -->
-                <div id="resultHeroCard" class="bg-gradient-to-br from-brand-900 via-slate-900 to-slate-900 rounded-2xl p-6 text-white shadow-xl border border-brand-800/40 relative overflow-hidden">
-                    <div class="absolute -right-10 -bottom-10 opacity-10 pointer-events-none">
-                        <i class="fa-solid fa-calendar-check text-9xl text-white"></i>
-                    </div>
-
-                    <div class="relative z-10 flex flex-col md:flex-row justify-between gap-6 items-start md:items-center">
-                        <div class="space-y-2 max-w-xl">
-                            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-500/20 text-brand-300 text-xs font-semibold border border-brand-400/20">
-                                <i class="fa-solid fa-bullseye"></i> Painel de Controle
-                            </div>
-                            <h3 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
-                                Acompanhamento de Prazos
-                            </h3>
-                            <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
-                                Acompanhe o tempo restante, conclua pendências e receba alertas sonoros ao atingir o horário limite.
-                            </p>
-                        </div>
-
-                        <!-- Big Badge Indicator -->
-                        <div class="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/15 text-center min-w-[140px] self-stretch md:self-auto flex flex-col justify-center items-center">
-                            <span class="text-[11px] uppercase tracking-widest text-slate-300 font-medium">Atividades</span>
-                            <span id="totalTarefasBadge" class="text-3xl font-black text-emerald-400 my-1">0</span>
-                            <span id="subtituloTarefasBadge" class="text-xs text-slate-300">Cadastradas</span>
-                        </div>
-                    </div>
-                </div>
+            <div class="lg:col-span-7 space-y-6 lg:h-full lg:min-h-0 lg:flex lg:flex-col">
 
                 <!-- List Box -->
-                <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div id="taskListPanel" class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm lg:flex-1 lg:min-h-0 lg:flex lg:flex-col">
+                    <div id="taskListScreenHeader" class="flex items-center justify-between border-b border-slate-100 pb-3">
                         <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
                             <i class="fa-solid fa-tasks text-brand-600"></i> Suas Tarefas
                         </h3>
                         <span class="text-xs text-slate-500">Ordenadas por vencimento</span>
                     </div>
 
-                    <div class="mt-4 h-[70vh] overflow-y-auto pr-2">
+                    <div id="taskScrollArea" class="mt-4 h-[70vh] lg:h-auto lg:flex-1 lg:min-h-0 overflow-y-auto overscroll-contain pr-2 pb-4" tabindex="0" aria-label="Lista completa de tarefas agendadas">
                         <ul id="listaTarefas" class="space-y-3"></ul>
                     </div>
                 </div>
@@ -237,7 +274,7 @@
     </main>
 
     <!-- Floating Footer Tools -->
-    <div class="footer-tools no-print bg-white/95 backdrop-blur-md px-4 py-3 border-t border-slate-200 flex justify-center items-center gap-2 flex-wrap z-50 shadow-lg sticky bottom-0 mt-8">
+    <div class="footer-tools no-print bg-white/95 backdrop-blur-md px-4 py-3 border-t border-slate-200 flex justify-center items-center gap-2 flex-wrap z-50 shadow-lg sticky bottom-0 lg:shrink-0">
         <span class="text-xs font-mono font-medium text-slate-500 mr-2 flex items-center gap-1.5" id="relogio">
             <i class="fa-regular fa-clock text-brand-600"></i>
             <span>--:--:--</span>
@@ -271,7 +308,7 @@
     </div>
 
     <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+    <footer class="bg-white border-t border-slate-200 py-6 lg:py-2 text-center text-xs text-slate-500 lg:shrink-0">
         <div class="max-w-7xl mx-auto px-4">
             <p>Gerenciador e Agenda de Tarefas Inteligente. Acompanhamento de progresso em tempo real.</p>
             <p class="mt-1 text-slate-400">&copy; Agenda de Tarefas - Todos os direitos reservados.</p>
@@ -313,7 +350,33 @@
         }
 
         function prepararImpressao() {
-            document.getElementById('printDate').innerText = new Date().toLocaleString('pt-BR');
+            const tarefas = JSON.parse(localStorage.getItem(DB_NAME)) || [];
+            tarefas.sort((a, b) => new Date(a.data) - new Date(b.data));
+
+            const destino = document.getElementById('printTaskList');
+            destino.innerHTML = '';
+
+            if (tarefas.length === 0) {
+                destino.innerHTML = '<div class="print-empty">Nenhuma tarefa agendada.</div>';
+            } else {
+                tarefas.forEach(t => {
+                    const item = document.createElement('div');
+                    item.className = `print-task ${t.concluida ? 'done' : ''}`;
+
+                    const titulo = document.createElement('div');
+                    titulo.className = 'print-task-title';
+                    titulo.textContent = t.texto;
+
+                    const data = document.createElement('div');
+                    data.className = 'print-task-date';
+                    data.textContent = new Date(t.data).toLocaleString('pt-BR');
+
+                    item.appendChild(titulo);
+                    item.appendChild(data);
+                    destino.appendChild(item);
+                });
+            }
+
             window.print();
         }
 
