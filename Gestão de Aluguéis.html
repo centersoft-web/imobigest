@@ -753,6 +753,7 @@
         row.querySelector('.in-encpj').value = d.encpj === 'bruto' ? 'bruto' : 'abater';
         row.querySelector('.in-ir').value = d.ir ? formatBR(d.ir) : '';
         row.querySelector('.in-portal-id').value = d.portalId || '';
+        row.querySelector('.in-portal-senha').value = d.portalSenha || '';
         if (copia) {
             if (d.d) {
                 const dia = d.d.split('-')[2];
@@ -864,10 +865,14 @@
                 </div>
             </td>
               <td class="p-2">
-                  <div class="grid grid-cols-2 gap-2">
+                  <div class="grid grid-cols-3 gap-2">
                       <div>
                           <label class="block mb-1 text-[9px] font-bold uppercase text-slate-500">ID Portal</label>
                           <input type="text" class="in-portal-id w-full px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-md text-xs text-slate-700 focus:ring-2 focus:ring-brand-500 focus:bg-white outline-none transition" placeholder="ID do portal" oninput="saveData(false)">
+                      </div>
+                      <div>
+                          <label class="block mb-1 text-[9px] font-bold uppercase text-slate-500">Senha</label>
+                          <input type="text" class="in-portal-senha w-full px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-md text-xs text-slate-700 focus:ring-2 focus:ring-brand-500 focus:bg-white outline-none transition" placeholder="Senha do portal" oninput="saveData(false)">
                       </div>
                       <div>
                           <label class="block mb-1 text-[9px] font-bold uppercase text-emerald-700">Aluguel recebido</label>
@@ -954,7 +959,7 @@
             n: row.querySelector('.in-name').value, unidade: row.querySelector('.in-unidade').value, email: row.querySelector('.in-email').value, d: row.querySelector('.in-date').value,
             r: row.querySelector('.in-reajuste').value, v: row.querySelector('.in-val').value, 
             e: row.querySelector('.in-extra').value, ed: row.querySelector('.in-extra-desc').value, dest: row.querySelector('.in-destino').value,
-            ir: row.querySelector('.in-ir').value, recebido: row.querySelector('.in-recebido').value, cdc: row.querySelector('.in-cdc').value, portalId: row.querySelector('.in-portal-id').value,
+            ir: row.querySelector('.in-ir').value, recebido: row.querySelector('.in-recebido').value, cdc: row.querySelector('.in-cdc').value, portalId: row.querySelector('.in-portal-id').value, portalSenha: row.querySelector('.in-portal-senha').value,
             fonte: row.querySelector('.in-fonte').value, enc: row.querySelector('.in-enc').value, prev: row.querySelector('.in-prev').value,
             deps: row.querySelector('.in-deps').value, pensao: row.querySelector('.in-pensao').value,
             simpl: row.querySelector('.in-simpl').value, encpj: row.querySelector('.in-encpj').value
@@ -1083,13 +1088,18 @@
           const rows = document.querySelectorAll('#rent-rows tr');
           const row = rows[rowIdx];
           if (!row) return texto;
-          const campo = row.querySelector('.in-portal-id');
-          const portalId = campo ? campo.value.trim() : '';
-          if (!portalId) return texto;
-          const link = 'https://centersoft-web.github.io/portal-do-inquilino/?id=' + encodeURIComponent(portalId);
-          return texto + `
-
-Pode conferir também o lançamento através do link:\n${link}`;
+          const campoId = row.querySelector('.in-portal-id');
+          const campoSenha = row.querySelector('.in-portal-senha');
+          const portalId = campoId ? campoId.value.trim() : '';
+          const portalSenha = campoSenha ? campoSenha.value.trim() : '';
+          if (!portalId && !portalSenha) return texto;
+          let complemento = '';
+          if (portalId) {
+              const link = 'https://centersoft-web.github.io/portal-do-inquilino/?id=' + encodeURIComponent(portalId);
+              complemento = `\n\nPode conferir também o lançamento através do link:\n${link}`;
+          }
+          if (portalSenha) complemento += `\nSenha: ${portalSenha}`;
+          return texto + complemento;
       }
     function abrirWhatsAppPopup(rowIdx) {
         saveData(false); const rows=document.querySelectorAll('#rent-rows tr'); if(!rows[rowIdx]) return;
