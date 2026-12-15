@@ -168,12 +168,14 @@
         }
         /* Subtotal compacto, com rótulo e valor lado a lado */
         #rent-rows tr td:nth-child(16) {
-            flex-direction: row;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 0.45rem;
-            min-height: 2.35rem;
-            padding: 0.55rem 0.7rem !important;
+    	   flex-direction: row;
+           align-items: center;
+           justify-content: flex-end;
+           align-self: end;
+           gap: 0.45rem;
+           height: 2.35rem;
+           min-height: 2.35rem;
+           padding: 0 0.7rem !important;
         }
         #rent-rows tr td:nth-child(16)::before {
             content: "Total :";
@@ -750,6 +752,7 @@
         row.querySelector('.in-simpl').value = d.simpl === 'nao' ? 'nao' : 'sim';
         row.querySelector('.in-encpj').value = d.encpj === 'bruto' ? 'bruto' : 'abater';
         row.querySelector('.in-ir').value = d.ir ? formatBR(d.ir) : '';
+        row.querySelector('.in-portal-id').value = d.portalId || '';
         if (copia) {
             if (d.d) {
                 const dia = d.d.split('-')[2];
@@ -860,7 +863,18 @@
                     <div class="calc-memo"></div>
                 </div>
             </td>
-            <td class="p-2"><input type="text" inputmode="decimal" readonly class="in-recebido w-full px-2 py-1.5 bg-emerald-50 border border-emerald-300 rounded-md text-xs font-semibold text-emerald-800 outline-none transition"></td>
+              <td class="p-2">
+                  <div class="grid grid-cols-2 gap-2">
+                      <div>
+                          <label class="block mb-1 text-[9px] font-bold uppercase text-slate-500">ID Portal</label>
+                          <input type="text" class="in-portal-id w-full px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-md text-xs text-slate-700 focus:ring-2 focus:ring-brand-500 focus:bg-white outline-none transition" placeholder="ID do portal" oninput="saveData(false)">
+                      </div>
+                      <div>
+                          <label class="block mb-1 text-[9px] font-bold uppercase text-emerald-700">Aluguel recebido</label>
+                          <input type="text" inputmode="decimal" readonly class="in-recebido w-full px-2 py-1.5 bg-emerald-50 border border-emerald-300 rounded-md text-xs font-semibold text-emerald-800 outline-none transition">
+                      </div>
+                  </div>
+              </td>
             <td class="row-total p-2 font-extrabold text-brand-700 text-xs">R$ 0,00</td>
             <td class="p-2">
                 <div class="flex flex-col gap-1">
@@ -940,7 +954,7 @@
             n: row.querySelector('.in-name').value, unidade: row.querySelector('.in-unidade').value, email: row.querySelector('.in-email').value, d: row.querySelector('.in-date').value,
             r: row.querySelector('.in-reajuste').value, v: row.querySelector('.in-val').value, 
             e: row.querySelector('.in-extra').value, ed: row.querySelector('.in-extra-desc').value, dest: row.querySelector('.in-destino').value,
-            ir: row.querySelector('.in-ir').value, recebido: row.querySelector('.in-recebido').value, cdc: row.querySelector('.in-cdc').value,
+            ir: row.querySelector('.in-ir').value, recebido: row.querySelector('.in-recebido').value, cdc: row.querySelector('.in-cdc').value, portalId: row.querySelector('.in-portal-id').value,
             fonte: row.querySelector('.in-fonte').value, enc: row.querySelector('.in-enc').value, prev: row.querySelector('.in-prev').value,
             deps: row.querySelector('.in-deps').value, pensao: row.querySelector('.in-pensao').value,
             simpl: row.querySelector('.in-simpl').value, encpj: row.querySelector('.in-encpj').value
@@ -1065,6 +1079,18 @@
     
     function clearFullYear() { if(confirm(`Zerar dados de ${currentYear}?`)){ for(let i=0; i<12; i++) localStorage.removeItem(`data_${currentYear}_mes_${i}`); location.reload(); } }
 
+      function adicionarLinkPortal(texto, rowIdx) {
+          const rows = document.querySelectorAll('#rent-rows tr');
+          const row = rows[rowIdx];
+          if (!row) return texto;
+          const campo = row.querySelector('.in-portal-id');
+          const portalId = campo ? campo.value.trim() : '';
+          if (!portalId) return texto;
+          const link = 'https://centersoft-web.github.io/portal-do-inquilino/?id=' + encodeURIComponent(portalId);
+          return texto + `
+
+Pode conferir também o lançamento através do link:\n${link}`;
+      }
     function abrirWhatsAppPopup(rowIdx) {
         saveData(false); const rows=document.querySelectorAll('#rent-rows tr'); if(!rows[rowIdx]) return;
         const row=rows[rowIdx], nome=row.querySelector('.in-name').value.trim(), dataPagamento=row.querySelector('.in-date').value;
@@ -1075,7 +1101,7 @@
         const saudacao=minutosAtuais<=720?'bom dia':minutosAtuais<1080?'boa tarde':'boa noite';
         const texto=`🙋🏻‍♂️Olá ${nome}, ${saudacao} 🍀\n\n`+`Segue em anexo o demonstrativo de pagamento de aluguel.\n\n`+`Competência: ${competencia}\nData de pagamento: ${dataFormatada}\nValor a pagar: ${valorFormatado}\n\n`+`Em caso de dúvidas, fico à disposição.\n\n`+`Obrigado Sempre !!✨🙌`;
         document.getElementById('whatsapp-popup-titulo').textContent='Mensagem para WhatsApp';
-        document.getElementById('whatsapp-texto').value=texto; document.getElementById('whatsapp-popup').classList.add('ativo');
+        document.getElementById('whatsapp-texto').value=adicionarLinkPortal(texto, rowIdx); document.getElementById('whatsapp-popup').classList.add('ativo');
     }
     function fecharWhatsAppPopup(){ document.getElementById('whatsapp-popup').classList.remove('ativo'); }
     async function copiarTextoWhatsApp(){ const campo=document.getElementById('whatsapp-texto'); try{await navigator.clipboard.writeText(campo.value); alert('Texto copiado. Agora cole no WhatsApp.');}catch(erro){campo.focus();campo.select();document.execCommand('copy');alert('Texto copiado. Agora cole no WhatsApp.');} }
@@ -1112,7 +1138,7 @@
             `Em caso de dúvidas, fico à disposição.\n\n` +
             `Obrigado sempre !! ✨🙌`;
         const urlGmail = 'https://mail.google.com/mail/?view=cm&fs=1' +
-            '&to=' + encodeURIComponent(destinatarios) + '&su=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(corpo);
+            '&to=' + encodeURIComponent(destinatarios) + '&su=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(adicionarLinkPortal(corpo, rowIdx));
         const janela = window.open(urlGmail, '_blank');
         if (!janela) alert('O navegador bloqueou a abertura do Gmail. Permita pop-ups para este arquivo.');
     }
@@ -1162,7 +1188,7 @@
         const assunto = `Agradecimento pelo pagamento do aluguel - ${dados.competencia}`;
         const corpo = montarMensagemAgradecimento(dados, 'gmail');
         const urlGmail = 'https://mail.google.com/mail/?view=cm&fs=1' +
-            '&to=' + encodeURIComponent(dados.destinatarios) + '&su=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(corpo);
+            '&to=' + encodeURIComponent(dados.destinatarios) + '&su=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(adicionarLinkPortal(corpo, rowIdx));
         const janela = window.open(urlGmail, '_blank');
         if (!janela) alert('O navegador bloqueou a abertura do Gmail. Permita pop-ups para este arquivo.');
     }
@@ -1170,7 +1196,7 @@
         const dados = dadosAgradecimento(rowIdx, false);
         if (!dados) return;
         document.getElementById('whatsapp-popup-titulo').textContent = 'Agradecimento para WhatsApp';
-        document.getElementById('whatsapp-texto').value = montarMensagemAgradecimento(dados, 'whatsapp');
+        document.getElementById('whatsapp-texto').value = adicionarLinkPortal(montarMensagemAgradecimento(dados, 'whatsapp'), rowIdx);
         document.getElementById('whatsapp-popup').classList.add('ativo');
     }
     function dadosAgradecimentoAtual(rowIdx, exigirEmail = false) {
@@ -1201,13 +1227,13 @@
         const dados = dadosAgradecimentoAtual(rowIdx, true); if (!dados) return;
         const assunto = `Agradecimento pelo pagamento do ${tipo} - ${dados.competencia}`;
         const corpo = montarMensagemAgradecimentoEspecifico(dados, tipo, 'gmail');
-        const urlGmail = 'https://mail.google.com/mail/?view=cm&fs=1' + '&to=' + encodeURIComponent(dados.destinatarios) + '&su=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(corpo);
+        const urlGmail = 'https://mail.google.com/mail/?view=cm&fs=1' + '&to=' + encodeURIComponent(dados.destinatarios) + '&su=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(adicionarLinkPortal(corpo, rowIdx));
         const janela = window.open(urlGmail, '_blank'); if (!janela) alert('O navegador bloqueou a abertura do Gmail. Permita pop-ups para este arquivo.');
     }
     function abrirWhatsAppAgradecimentoEspecifico(rowIdx, tipo) {
         const dados = dadosAgradecimentoAtual(rowIdx, false); if (!dados) return;
         document.getElementById('whatsapp-popup-titulo').textContent = `Agradecimento / ${tipo} para WhatsApp`;
-        document.getElementById('whatsapp-texto').value = montarMensagemAgradecimentoEspecifico(dados, tipo, 'whatsapp');
+        document.getElementById('whatsapp-texto').value = adicionarLinkPortal(montarMensagemAgradecimentoEspecifico(dados, tipo, 'whatsapp'), rowIdx);
         document.getElementById('whatsapp-popup').classList.add('ativo');
     }
     function abrirGmailAgradecimentoIPTU(rowIdx) { abrirGmailAgradecimentoEspecifico(rowIdx, 'IPTU'); }
@@ -1236,7 +1262,7 @@
         const urlGmail = 'https://mail.google.com/mail/?view=cm&fs=1' +
             '&to=' + encodeURIComponent(dados.destinatarios) +
             '&su=' + encodeURIComponent(assunto) +
-            '&body=' + encodeURIComponent(corpo);
+            '&body=' + encodeURIComponent(adicionarLinkPortal(corpo, rowIdx));
         const janela = window.open(urlGmail, '_blank');
         if (!janela) alert('O navegador bloqueou a abertura do Gmail. Permita pop-ups para este arquivo.');
     }
@@ -1245,7 +1271,7 @@
         const dados = dadosAgradecimentoAtual(rowIdx, false);
         if (!dados) return;
         document.getElementById('whatsapp-popup-titulo').textContent = `Quitação anual de ${tipo} - ${currentYear}`;
-        document.getElementById('whatsapp-texto').value = montarMensagemQuitacaoAnual(dados, tipo, 'whatsapp');
+        document.getElementById('whatsapp-texto').value = adicionarLinkPortal(montarMensagemQuitacaoAnual(dados, tipo, 'whatsapp'), rowIdx);
         document.getElementById('whatsapp-popup').classList.add('ativo');
     }
     function abrirGmailAgradecimentoAluguelAtual(rowIdx) { abrirGmailAgradecimentoEspecifico(rowIdx, 'aluguel'); }
@@ -1287,7 +1313,7 @@
         const assunto = `IPTU - ${dados.unidade} / Um alô rápido`;
         const corpo = montarMensagemCobrancaIPTU(dados);
         const urlGmail = 'https://mail.google.com/mail/?view=cm&fs=1' +
-            '&to=' + encodeURIComponent(dados.destinatarios) + '&su=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(corpo);
+            '&to=' + encodeURIComponent(dados.destinatarios) + '&su=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(adicionarLinkPortal(corpo, rowIdx));
         const janela = window.open(urlGmail, '_blank');
         if (!janela) alert('O navegador bloqueou a abertura do Gmail. Permita pop-ups para este arquivo.');
     }
@@ -1295,7 +1321,7 @@
         const dados = dadosCobrancaIPTU(rowIdx, false);
         if (!dados) return;
         document.getElementById('whatsapp-popup-titulo').textContent = `Cobrança / IPTU - ${dados.unidade}`;
-        document.getElementById('whatsapp-texto').value = montarMensagemCobrancaIPTU(dados);
+        document.getElementById('whatsapp-texto').value = adicionarLinkPortal(montarMensagemCobrancaIPTU(dados), rowIdx);
         document.getElementById('whatsapp-popup').classList.add('ativo');
     }
     function montarMensagemCobrancaCondominio(dados) {
@@ -1312,7 +1338,7 @@
         const assunto = `Condomínio - ${dados.unidade} / Um alô rápido`;
         const corpo = montarMensagemCobrancaCondominio(dados);
         const urlGmail = 'https://mail.google.com/mail/?view=cm&fs=1' +
-            '&to=' + encodeURIComponent(dados.destinatarios) + '&su=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(corpo);
+            '&to=' + encodeURIComponent(dados.destinatarios) + '&su=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(adicionarLinkPortal(corpo, rowIdx));
         const janela = window.open(urlGmail, '_blank');
         if (!janela) alert('O navegador bloqueou a abertura do Gmail. Permita pop-ups para este arquivo.');
     }
@@ -1320,7 +1346,7 @@
         const dados = dadosCobrancaIPTU(rowIdx, false);
         if (!dados) return;
         document.getElementById('whatsapp-popup-titulo').textContent = `Cobrança / Condomínio - ${dados.unidade}`;
-        document.getElementById('whatsapp-texto').value = montarMensagemCobrancaCondominio(dados);
+        document.getElementById('whatsapp-texto').value = adicionarLinkPortal(montarMensagemCobrancaCondominio(dados), rowIdx);
         document.getElementById('whatsapp-popup').classList.add('ativo');
     }
     function montarMensagemCobrancaAluguel(dados) {
@@ -1337,7 +1363,7 @@
         const assunto = `Aluguel - ${dados.unidade} / Um alô rápido`;
         const corpo = montarMensagemCobrancaAluguel(dados);
         const urlGmail = 'https://mail.google.com/mail/?view=cm&fs=1' +
-            '&to=' + encodeURIComponent(dados.destinatarios) + '&su=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(corpo);
+            '&to=' + encodeURIComponent(dados.destinatarios) + '&su=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(adicionarLinkPortal(corpo, rowIdx));
         const janela = window.open(urlGmail, '_blank');
         if (!janela) alert('O navegador bloqueou a abertura do Gmail. Permita pop-ups para este arquivo.');
     }
@@ -1345,7 +1371,7 @@
         const dados = dadosCobrancaIPTU(rowIdx, false);
         if (!dados) return;
         document.getElementById('whatsapp-popup-titulo').textContent = `Cobrança / Aluguel - ${dados.unidade}`;
-        document.getElementById('whatsapp-texto').value = montarMensagemCobrancaAluguel(dados);
+        document.getElementById('whatsapp-texto').value = adicionarLinkPortal(montarMensagemCobrancaAluguel(dados), rowIdx);
         document.getElementById('whatsapp-popup').classList.add('ativo');
     }
     function gerarDemonstrativo(rowIdx) {
@@ -1542,7 +1568,7 @@
         const assunto = `Recibo de pagamento de aluguel - ${dados.competencia}`;
         const corpo = montarMensagemEnvioRecibo(dados, 'gmail');
         const urlGmail = 'https://mail.google.com/mail/?view=cm&fs=1' +
-            '&to=' + encodeURIComponent(dados.destinatarios) + '&su=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(corpo);
+            '&to=' + encodeURIComponent(dados.destinatarios) + '&su=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(adicionarLinkPortal(corpo, rowIdx));
         const janela = window.open(urlGmail, '_blank');
         if (!janela) alert('O navegador bloqueou a abertura do Gmail. Permita pop-ups para este arquivo.');
     }
@@ -1550,7 +1576,7 @@
         const dados = dadosEnvioRecibo(rowIdx, false);
         if (!dados) return;
         document.getElementById('whatsapp-popup-titulo').textContent = 'Recibo para WhatsApp';
-        document.getElementById('whatsapp-texto').value = montarMensagemEnvioRecibo(dados, 'whatsapp');
+        document.getElementById('whatsapp-texto').value = adicionarLinkPortal(montarMensagemEnvioRecibo(dados, 'whatsapp'), rowIdx);
         document.getElementById('whatsapp-popup').classList.add('ativo');
     }
     function gerarRecibo(rowIdx) {
