@@ -1095,8 +1095,8 @@
           if (!portalId && !portalSenha) return texto;
           let complemento = '';
           if (portalId) {
-              const link = 'https://centersoft-web.github.io/portal-do-inquilino/?id=' + encodeURIComponent(portalId);
-              complemento = `\n\nPode conferir também o lançamento através do link:\n${link}`;
+              const link = 'https://portal.centersoft.com.br';
+              complemento = `\n\nPode conferir também o lançamento através do link:\n${link}\nID Portal (Login): ${portalId}`;
           }
           if (portalSenha) complemento += `\nSenha: ${portalSenha}`;
           return texto + complemento;
