@@ -143,9 +143,14 @@
         #rent-rows tr td:nth-child(12) { grid-column: 8 / 11; grid-row: 2; }  /* Descrição */
         #rent-rows tr td:nth-child(13) { grid-column: 11 / 13; grid-row: 2; } /* IR retido */
         #rent-rows tr td:nth-child(14) { grid-column: 1 / -1; grid-row: 3; }  /* Cálculo fiscal (entre a 2ª e a 3ª linha) */
-        #rent-rows tr td:nth-child(15) { grid-column: 5 / 9; grid-row: 4; }   /* Aluguel Recebido */
-        #rent-rows tr td:nth-child(16) { grid-column: 9 / 13; grid-row: 4; }  /* Subtotal */
+        #rent-rows tr td:nth-child(15) { grid-column: 1 / 10; grid-row: 4; }   /* Aluguel Recebido */
+        #rent-rows tr td:nth-child(16) { grid-column: 10 / 13; grid-row: 4; }  /* Subtotal */
         #rent-rows tr td:nth-child(17) { grid-column: 1 / -1; grid-row: 5; border-top: 1px solid #e2e8f0; padding-top: 0.75rem !important; }
+        .portal-fields { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0.5rem; }
+        .portal-fields > div:nth-child(1) { grid-column: span 4; }
+        .portal-fields > div:nth-child(2), .portal-fields > div:nth-child(3) { grid-column: span 2; }
+        .portal-fields > div:nth-child(4) { grid-column: span 4; }
+        .portal-fields > div { min-width: 0; }
         #rent-rows tr td:nth-child(17) > div {
             display: grid;
             grid-template-columns: repeat(6, minmax(120px, 1fr));
@@ -276,12 +281,16 @@
             #rent-rows tr td:not(:nth-child(14)):not(:nth-child(17)) { grid-column: span 1; }
             #rent-rows tr td:nth-child(8), #rent-rows tr td:nth-child(9), #rent-rows tr td:nth-child(10), #rent-rows tr td:nth-child(11), #rent-rows tr td:nth-child(12), #rent-rows tr td:nth-child(13), #rent-rows tr td:nth-child(15), #rent-rows tr td:nth-child(16), #rent-rows tr td:nth-child(17) { width: auto; justify-self: stretch; margin-left: 0; grid-row: auto; }
             #rent-rows tr td:nth-child(14) { grid-column: 1 / -1; grid-row: auto; }
+            .portal-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .portal-fields > div:nth-child(n) { grid-column: span 1; }
             #rent-rows tr td:nth-child(17) > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             #rent-rows tr td:nth-child(17) .row-controls { grid-column: 1 / -1; }
         }
         @media (max-width: 520px) {
             #rent-rows tr { grid-template-columns: 1fr; }
             #rent-rows tr td:not(:nth-child(14)):not(:nth-child(17)) { grid-column: 1; }
+            .portal-fields { grid-template-columns: 1fr; }
+            .portal-fields > div:nth-child(n) { grid-column: 1; }
             #rent-rows tr td:nth-child(17) > div { grid-template-columns: 1fr; }
             #rent-rows tr td:nth-child(17) .row-controls { grid-column: auto; }
         }
@@ -752,6 +761,7 @@
         row.querySelector('.in-simpl').value = d.simpl === 'nao' ? 'nao' : 'sim';
         row.querySelector('.in-encpj').value = d.encpj === 'bruto' ? 'bruto' : 'abater';
         row.querySelector('.in-ir').value = d.ir ? formatBR(d.ir) : '';
+        row.querySelector('.in-portal-link').value = d.portalLink || '';
         row.querySelector('.in-portal-id').value = d.portalId || '';
         row.querySelector('.in-portal-senha').value = d.portalSenha || '';
         if (copia) {
@@ -865,7 +875,11 @@
                 </div>
             </td>
               <td class="p-2">
-                  <div class="grid grid-cols-3 gap-2">
+                <div class="portal-fields">
+                      <div>
+                          <label class="block mb-1 text-[9px] font-bold uppercase text-slate-500">Link do Portal</label>
+                        <input type="text" class="in-portal-link w-full px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-md text-xs text-slate-700 focus:ring-2 focus:ring-brand-500 focus:bg-white outline-none transition" placeholder="https://..." oninput="saveData(false)">
+                    </div>
                       <div>
                           <label class="block mb-1 text-[9px] font-bold uppercase text-slate-500">ID Portal</label>
                           <input type="text" class="in-portal-id w-full px-2 py-1.5 bg-slate-50 border border-slate-300 rounded-md text-xs text-slate-700 focus:ring-2 focus:ring-brand-500 focus:bg-white outline-none transition" placeholder="ID do portal" oninput="saveData(false)">
@@ -959,7 +973,7 @@
             n: row.querySelector('.in-name').value, unidade: row.querySelector('.in-unidade').value, email: row.querySelector('.in-email').value, d: row.querySelector('.in-date').value,
             r: row.querySelector('.in-reajuste').value, v: row.querySelector('.in-val').value, 
             e: row.querySelector('.in-extra').value, ed: row.querySelector('.in-extra-desc').value, dest: row.querySelector('.in-destino').value,
-            ir: row.querySelector('.in-ir').value, recebido: row.querySelector('.in-recebido').value, cdc: row.querySelector('.in-cdc').value, portalId: row.querySelector('.in-portal-id').value, portalSenha: row.querySelector('.in-portal-senha').value,
+            ir: row.querySelector('.in-ir').value, recebido: row.querySelector('.in-recebido').value, cdc: row.querySelector('.in-cdc').value, portalLink: row.querySelector('.in-portal-link').value, portalId: row.querySelector('.in-portal-id').value, portalSenha: row.querySelector('.in-portal-senha').value,
             fonte: row.querySelector('.in-fonte').value, enc: row.querySelector('.in-enc').value, prev: row.querySelector('.in-prev').value,
             deps: row.querySelector('.in-deps').value, pensao: row.querySelector('.in-pensao').value,
             simpl: row.querySelector('.in-simpl').value, encpj: row.querySelector('.in-encpj').value
@@ -1088,16 +1102,14 @@
           const rows = document.querySelectorAll('#rent-rows tr');
           const row = rows[rowIdx];
           if (!row) return texto;
-          const campoId = row.querySelector('.in-portal-id');
-          const campoSenha = row.querySelector('.in-portal-senha');
-          const portalId = campoId ? campoId.value.trim() : '';
-          const portalSenha = campoSenha ? campoSenha.value.trim() : '';
-          if (!portalId && !portalSenha) return texto;
-          let complemento = '';
-          if (portalId) {
-              const link = 'https://portal.centersoft.com.br';
-              complemento = `\n\nPode conferir também o lançamento através do link:\n${link}\nID Portal (Login): ${portalId}`;
-          }
+          const portalLink = row.querySelector('.in-portal-link').value.trim();
+          const portalId = row.querySelector('.in-portal-id').value.trim();
+          const portalSenha = row.querySelector('.in-portal-senha').value.trim();
+          if (!portalLink && !portalId && !portalSenha) return texto;
+          const link = portalLink && !/^https?:\/\//i.test(portalLink) ? 'https://' + portalLink : portalLink;
+          let complemento = '\n\nPode conferir também o lançamento através do link:';
+          if (link) complemento += `\n${link}`;
+          if (portalId) complemento += `\nID Portal (Login): ${portalId}`;
           if (portalSenha) complemento += `\nSenha: ${portalSenha}`;
           return texto + complemento;
       }
