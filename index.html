@@ -1134,7 +1134,7 @@
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("management/sw.js", {
+    navigator.serviceWorker.register("/management/sw.js", {
       scope: "/management/"
     })
     .then(() => {
