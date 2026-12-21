@@ -233,7 +233,7 @@
             flex-direction: column;
         }
 
-        #content-frame {
+        #content-frame, .portal-frame {
             width: 100%;
             height: 100%;
             border: none;
@@ -241,6 +241,8 @@
             background: white;
         }
 
+        .portal-frame { position: absolute; inset: 0; z-index: 2; display: block; }
+        .portal-frame[hidden] { display: none !important; }
         .welcome {
             position: absolute;
             inset: 0;
@@ -357,6 +359,12 @@
             { icone: '🕘', nome: 'Agenda de Tarefas', arquivo: 'Agenda de Tarefas.html' }
         ];
 
+          // Portais externos exibidos no mesmo iframe central.
+          // Mantidos fora de MODULOS para nao deslocar os 8 botoes da direita.
+          const PORTAIS_ESQUERDA = [
+              { icone: '🏢', nome: 'ADM Portal', arquivo: 'https://www.centersoft.com.br/admportal' },
+              { icone: '🌐', nome: 'Portal', arquivo: 'https://www.centersoft.com.br/portal' }
+          ];
         const LIMITE_ESQUERDA = 9;
         const LIMITE_DIREITA = 8;
         let SENHA_MESTRE = localStorage.getItem('senhaMaster') !== null
@@ -391,6 +399,9 @@
                     console.warn('Módulo não exibido por ultrapassar o limite de 17:', modulo.nome);
                 }
             });
+            PORTAIS_ESQUERDA.forEach(modulo => {
+                esquerda.appendChild(criarBotaoModulo(modulo));
+            });
         }
 
         function barrasBloqueadas() {
@@ -419,6 +430,8 @@
 
         function fazerLogout() {
             goHome();
+            // Bloquear encerra os portais para nao deixar uma sessao desbloqueada.
+            encerrarPortais();
             const overlay = document.getElementById('login-overlay');
             overlay.style.display = 'flex';
             setTimeout(() => { overlay.style.opacity = '1'; }, 10);
@@ -447,17 +460,48 @@
             }
         }
 
+        // Cada portal tem seu proprio iframe. Alternar de modulo apenas o oculta,
+        // preservando formulario, desbloqueio e estado em memoria enquanto a aba existir.
+        const PORTAIS_URLS = new Set(PORTAIS_ESQUERDA.map(m => m.arquivo));
+        const framesPortais = new Map();
+        function ocultarPortais() {
+            framesPortais.forEach(frame => { frame.hidden = true; });
+        }
+        function encerrarPortais() {
+            framesPortais.forEach(frame => {
+                frame.src = 'about:blank';
+                frame.remove();
+            });
+            framesPortais.clear();
+        }
         function openModule(url, btn) {
             if (barrasBloqueadas()) return;
             document.getElementById('welcome-screen').style.display = 'none';
             const frame = document.getElementById('content-frame');
-            frame.style.display = 'block';
-            frame.src = url;
+            ocultarPortais();
+            if (PORTAIS_URLS.has(url)) {
+                frame.style.display = 'none';
+                frame.src = 'about:blank';
+                let portal = framesPortais.get(url);
+                if (!portal) {
+                    portal = document.createElement('iframe');
+                    portal.className = 'portal-frame';
+                    portal.title = PORTAIS_ESQUERDA.find(m => m.arquivo === url).nome;
+                    portal.src = url;
+                    document.querySelector('.main-content').appendChild(portal);
+                    framesPortais.set(url, portal);
+                }
+                portal.hidden = false;
+            } else {
+                frame.style.display = 'block';
+                frame.src = url;
+            }
             document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
             btn.classList.add('active');
         }
 
         function goHome() {
+            ocultarPortais();
             document.getElementById('welcome-screen').style.display = 'flex';
             const frame = document.getElementById('content-frame');
             frame.style.display = 'none';
@@ -496,6 +540,7 @@
          * ═══════════════════════════════════════════════════════════════ */
         async function _fecharIframe() {
             try {
+                encerrarPortais();
                 const frame = document.getElementById('content-frame');
                 if (frame && frame.style.display !== 'none' && frame.src && frame.src !== 'about:blank') {
                     await new Promise(resolve => {
