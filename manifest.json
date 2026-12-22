@@ -1,7 +1,7 @@
 {
   "id": "/imobigest/",
-  "name": "Management Center by Center Soft Inc.",
-  "short_name": "Management Center",
+  "name": "ImobiGest - Gerenciamento de Alugueis by CenterSoft",
+  "short_name": "ImobiGest - Gerenciamento de Alugueis",
   "description": "Painel para organizar e abrir módulos de gestão patrimonial, financeira e administrativa.",
   "lang": "pt-BR",
   "start_url": "/imobigest/",
