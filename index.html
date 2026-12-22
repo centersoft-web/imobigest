@@ -1179,8 +1179,8 @@
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/management/sw.js", {
-      scope: "/management/"
+    navigator.serviceWorker.register("/alugaflow/sw.js", {
+      scope: "/alugaflow/"
     })
     .then(() => {
       console.log("Service Worker registrado com sucesso!");
