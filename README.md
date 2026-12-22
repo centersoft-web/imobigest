@@ -1,6 +1,6 @@
-# Management Center
+# ImobiGest - Gerenciamento de Alugueis
 
-O **Management Center** é uma interface web local para organizar e abrir, em um único painel, diferentes módulos HTML de gestão patrimonial, financeira e administrativa.
+O **ImobiGest - Gerenciamento de Alugueisr** é uma interface web local para organizar e abrir, em um único painel, diferentes módulos HTML de gestão patrimonial, financeira e administrativa.
 
 O projeto utiliza duas barras laterais, uma área central com `iframe` e uma tela inicial. Cada módulo é aberto dentro do painel sem a necessidade de navegar manualmente entre vários arquivos.
 
