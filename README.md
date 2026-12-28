@@ -252,3 +252,25 @@ Nenhuma licença específica foi definida no arquivo fornecido. Antes de distrib
 ## Aviso
 
 > Este projeto é uma demonstração educacional desenvolvida para estudos de HTML, CSS e JavaScript. A empresa mencionada é fictícia e qualquer semelhança com empresas reais é mera coincidência.
+
+<!-- IA-README:INICIO -->
+<!-- codigo-sha256: 4f800a1ec4c9d3cc -->
+## Documentacao automatica
+
+### Resumo
+Este repositório contém uma coleção de páginas web em HTML, JavaScript e CSS voltadas para a produtividade pessoal e cálculos financeiros/trabalhistas. A amostra fornecida pode estar incompleta.
+
+### Funcionalidades
+* **Agenda de Tarefas:** Gerenciamento local de tarefas com suporte a conclusão, exclusão, relatórios e importação/exportação de backups em JSON.
+* **Calculadora Comparativa:** Comparação financeira entre aplicações com retiradas e o mercado imobiliário, incluindo gráficos interativos e tabela detalhada.
+* **Calculadora Financeira:** Conjunto de calculadoras para simulações financeiras (possivelmente incluindo análises de fiança e juros).
+* **Cálculo Trabalhista:** Relatório e cálculo de custos trabalhistas, encargos patronais, rescisões e benefícios.
+
+### Tecnologias
+* HTML5 / CSS3
+* JavaScript
+* Tailwind CSS (via CDN)
+* Font Awesome (ícones)
+* Chart.js (gráficos na calculadora comparativa)
+* Google Fonts (Inter)
+<!-- IA-README:FIM -->
